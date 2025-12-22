@@ -20,9 +20,15 @@
 
       <form v-if="activeTab === 'login'" class="form" @submit.prevent="handleLogin">
         <div class="form-group">
-          <input v-model="loginEmail" type="email" placeholder="E-posta adresiniz" required />
+          <input v-model="loginForm.email" type="email" placeholder="E-posta adresiniz" required />
         </div>
-        <button type="submit" class="submit-btn">Devam Et</button>
+        <div class="form-group">
+          <input v-model="loginForm.password" type="password" placeholder="Şifreniz" required />
+        </div>
+        
+        <button type="submit" class="submit-btn" :disabled="authStore.loading">
+           {{ authStore.loading ? 'Giriş Yapılıyor...' : 'Giriş Yap' }}
+        </button>
       </form>
 
       <form v-else class="form" @submit.prevent="handleRegister">
@@ -48,52 +54,77 @@
 </template>
 
 <script setup lang="ts">
-/**
- * NOT: definePageMeta layout: 'auth' kaldırıldı. 
- * Böylece layouts/default.vue (Header/Footer) otomatik yüklenecek.
- */
+import { ref, reactive } from 'vue'
+import { useRouter } from 'vue-router'
+// Nuxt auto-import kullandığı için import { useAuthStore } yazmasan da olur ama garanti olsun:
+import { useAuthStore } from '@/stores/useAuthStore'
 
-// 1. Store Bağlantısı
 const authStore = useAuthStore();
+const router = useRouter(); // Sayfa yönlendirmesi için
 
-// 2. Form Durumları
+// Form Durumları
 const activeTab = ref('login');
-const loginEmail = ref('');
+
+// Giriş Form Verileri
+const loginForm = reactive({
+  email: '',
+  password: ''
+});
+
+// Kayıt Form Verileri
 const registerForm = reactive({
   fullName: '',
   email: '',
-  password: '',
-  uid: Date.now().toString()
+  password: ''
+ 
 });
 
-// 3. Kayıt Olma Fonksiyonu
+// --- KAYIT FONKSİYONU ---
 const handleRegister = async () => {
   try {
-    await authStore.registerUser({ ...registerForm });
-    // Başarılı ise login sekmesine atabilirsin
+   
+    await authStore.registerUser({ 
+        email: registerForm.email.trim(), 
+        password: registerForm.password,
+        fullName: registerForm.fullName
+    });
+    
     activeTab.value = 'login';
-    alert("Üyeliğiniz başarıyla oluşturuldu!");
+    alert("Kayıt başarılı! Şimdi giriş yapabilirsiniz.");
+    
+    // Formu temizle
+    registerForm.email = '';
+    registerForm.password = '';
+    registerForm.fullName = '';
   } catch (error) {
-    console.error("Kayıt hatası:", error);
+    console.error("Kayıt başarısız.");
   }
 };
-
-// 4. Giriş Yapma Fonksiyonu
-const handleLogin = () => {
-  console.log("Giriş denemesi:", loginEmail.value);
-  // Buraya authStore içindeki login fonksiyonunu ekleyebilirsin
+// --- GİRİŞ FONKSİYONU ---
+const handleLogin = async () => {
+  try {
+    await authStore.loginUser({ 
+        email: loginForm.email, 
+        password: loginForm.password 
+    });
+    
+    router.push('/'); 
+  } catch (error) {
+    console.error("Giriş başarısız.");
+  }
 };
 </script>
 
 <style scoped>
+
 .login-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 80vh; /* Kutuyu biraz daha aşağı çekmek için artırıldı */
-  padding: 100px 20px 40px; /* Üstten 100px boşluk bırakıldı (Header yüksekliğine göre ayarla) */
+  min-height: 80vh;
+  padding: 100px 20px 40px;
   background-color: #f9f9f9;
-  margin-top: 20px; /* Ekstra garanti boşluk */
+  margin-top: 20px;
 }
 
 .login-box {
@@ -152,7 +183,12 @@ input {
   margin-top: 10px;
 }
 
-.submit-btn:hover {
+.submit-btn:disabled {
+  background-color: #ffccaa;
+  cursor: not-allowed;
+}
+
+.submit-btn:hover:not(:disabled) {
   background-color: #e65c00;
 }
 

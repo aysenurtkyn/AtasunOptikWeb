@@ -9,22 +9,22 @@ export interface IProduct {
   image: string;
 }
 
-// 2. Sepet Veri Tipi
+
 export interface ICartItem extends IProduct {
   quantity: number;
+  userId: string;   
+  productId: string; 
 }
 
-// 3. Kullanıcı Veri Tipi (Giriş/Kayıt için)
+// 3. Kullanıcı Veri Tipi
 export interface IUser {
   uid: string;
   email: string;
   fullName: string;
 }
 
-// 4. İletişim/Mesaj Tipi (Yazma senaryosu için alternatif)
-export interface IContactMessage {
-  id?: string;
-  email: string;
-  message: string;
-  date: string;
+// 4. Kategori Tipi (Store'da hata vermemesi için)
+export interface ICategory {
+  id: string;
+  name: string;
 }

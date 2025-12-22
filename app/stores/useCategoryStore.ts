@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia'
 import { collection, getDocs } from 'firebase/firestore'
-import type { ICategory } from '~/types'
+
+
+import { db } from '../../firebase' 
+import type { ICategory } from '../../types'
 
 export const useCategoryStore = defineStore('categoryStore', {
   state: () => ({
@@ -8,9 +11,15 @@ export const useCategoryStore = defineStore('categoryStore', {
   }),
   actions: {
     async fetchCategories() {
-      const { $db } = useNuxtApp()
-      const querySnapshot = await getDocs(collection($db as any, 'categories'))
-      this.categories = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as ICategory[]
+      try {
+        const querySnapshot = await getDocs(collection(db, 'categories'))
+        this.categories = querySnapshot.docs.map(doc => ({ 
+            id: doc.id, 
+            ...doc.data() 
+        })) as ICategory[]
+      } catch (error) {
+        console.error("Kategori hatası:", error)
+      }
     }
   }
 })

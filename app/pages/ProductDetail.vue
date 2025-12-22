@@ -52,7 +52,7 @@
         </div>
 
         <div class="main-buttons">
-          <button class="btn-sepet">Sepete Ekle</button>
+          <button class="btn-sepet" @click="handleAddToCart">Sepete Ekle</button>
           <button class="btn-hemen-al">Hemen Al</button>
         </div>
 
@@ -65,10 +65,17 @@
 </template>
 
 <script setup>
-const route = useRoute();
-const product = ref(null);
-const activeImageIndex = ref(0); // Şu anki resmin sırası
+import { ref, computed, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
+import { useCartStore } from '@/stores/useCartStore';
 
+const route = useRoute();
+const cartStore = useCartStore();
+
+const product = ref(null);
+const activeImageIndex = ref(0); 
+
+// Sabit Ürün Listesi (Veritabanından çekene kadar burayı kullanıyoruz)
 const products = [
   { id: 1, name: "Ray-Ban RB2289", price: 4299, image: "https://stn-atasun.mncdn.com/mnresize/450/450/Content/media/ProductImg/original/gu036702-rb-0rb2289-1404r5-6319135-638733467182068184.png" },
   { id: 2, name: "Burberry BE4441U", price: 3799, image: "https://stn-atasun.mncdn.com/mnresize/450/450/Content/media/ProductImg/original/gu036674-0be4441u-414673-5219140-638733472574173814.png" },
@@ -80,7 +87,6 @@ const products = [
 // Slider için aynı resmi 3 kez tekrar eden liste
 const productImages = computed(() => {
   if (!product.value) return [];
-  // Aynı resim linkini 3 elemanlı bir diziye koyuyoruz
   return [
     product.value.image, 
     product.value.image, 
@@ -93,17 +99,22 @@ const currentImage = computed(() => productImages.value[activeImageIndex.value])
 
 // Slider Fonksiyonları
 const nextImage = () => {
-  // 3 resim arasında ileri gider, sona gelince başa döner
   activeImageIndex.value = (activeImageIndex.value + 1) % productImages.value.length;
 };
 
 const prevImage = () => {
-  // 3 resim arasında geri gider, başta ise sona döner
   activeImageIndex.value = (activeImageIndex.value - 1 + productImages.value.length) % productImages.value.length;
 };
 
 const setImage = (index) => {
   activeImageIndex.value = index;
+};
+
+// ---  Sepete Ekleme Fonksiyonu ---
+const handleAddToCart = () => {
+  if (product.value) {
+    cartStore.addToCart(product.value);
+  }
 };
 
 onMounted(() => {
